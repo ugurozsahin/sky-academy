@@ -2307,8 +2307,15 @@ test.describe('Sharpwise', () => {
   test('ninja shop: buy a trail skin with the balance, stickers keep their lifetime unlocks, the skin is equipped', async ({ page }) => {
     test.slow();   // three navigations, and each one waits ~12 s for the blocked Google Fonts stylesheet in the sandbox
     const seed = async (patch: Record<string, unknown>) => {   // patch the save, then reopen the app (not reload(): the URL still carries ?reset=1)
-      await page.evaluate(p => { localStorage.setItem('sna:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('sna:v1')!), ...p })); }, patch);
-      await page.goto('/'); await expect(page.locator('.home')).toBeVisible();
+      // #2713: a write from the outgoing page can land after the patch and put the old value back (the nightly read
+      // balance 100 after `spent: 0`). So read the save back once the app is open and patch again if it did not stick.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await page.evaluate(p => { localStorage.setItem('sna:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('sna:v1')!), ...p })); }, patch);
+        await page.goto('/'); await expect(page.locator('.home')).toBeVisible();
+        const stuck = await page.evaluate(p => { const d = JSON.parse(localStorage.getItem('sna:v1')!); return Object.keys(p).every(k => JSON.stringify(d[k]) === JSON.stringify(p[k])); }, patch);
+        if (stuck) return;
+      }
+      throw new Error('seed: the patched save did not stick after 3 attempts (#2713)');
     };
     await seedPlayer(page);
     await seed({ coins: 200, spent: 100, stickers: ['volt', 'blaze', 'splash'] });                // lifetime 200, balance 100
