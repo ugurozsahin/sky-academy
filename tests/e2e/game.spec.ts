@@ -2309,13 +2309,18 @@ test.describe('Sharpwise', () => {
     const seed = async (patch: Record<string, unknown>) => {   // patch the save, then reopen the app (not reload(): the URL still carries ?reset=1)
       // #2713: a write from the outgoing page can land after the patch and put the old value back (the nightly read
       // balance 100 after `spent: 0`). So read the save back once the app is open and patch again if it did not stick.
+      let last = '';
       for (let attempt = 0; attempt < 3; attempt++) {
         await page.evaluate(p => { localStorage.setItem('sna:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('sna:v1')!), ...p })); }, patch);
         await page.goto('/'); await expect(page.locator('.home')).toBeVisible();
-        const stuck = await page.evaluate(p => { const d = JSON.parse(localStorage.getItem('sna:v1')!); return Object.keys(p).every(k => JSON.stringify(d[k]) === JSON.stringify(p[k])); }, patch);
-        if (stuck) return;
+        const r = await page.evaluate(p => { const raw = localStorage.getItem('sna:v1')!; const d = JSON.parse(raw); return { raw, ok: Object.keys(p).every(k => JSON.stringify(d[k]) === JSON.stringify(p[k])) }; }, patch);
+        last = r.raw;
+        if (r.ok) {
+          if (attempt > 0) test.info().annotations.push({ type: 'seed-retry', description: `#2713: patch stuck on attempt ${attempt + 1}` });   // a retried pass is the evidence of the stale write
+          return;
+        }
       }
-      throw new Error('seed: the patched save did not stick after 3 attempts (#2713)');
+      throw new Error(`seed: the patched save did not stick after 3 attempts (#2713). patch=${JSON.stringify(patch)} stored=${last}`);
     };
     await seedPlayer(page);
     await seed({ coins: 200, spent: 100, stickers: ['volt', 'blaze', 'splash'] });                // lifetime 200, balance 100
