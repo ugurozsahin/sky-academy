@@ -2912,6 +2912,9 @@ test.describe('Sharpwise', () => {
   // runner and was reported as "page.goto hangs" — the test budget expiring mid-navigation, not a wedged page.
   test('no voice: Sound Hunt prints its keywords, mid-wave and without a pause, and stays answerable (#65)', async ({ page }) => {
     await stubSilentEngine(page);
+    // Real speed (registered after beforeEach's FAST): flight at 8x leaves a loaded runner a few ms between the wait
+    // and the slice, and the nightly of 2026-12-10 lost the fresh question anyway. The probe is real time either way.
+    await page.addInitScript(() => { window.__SNA_FAST = 1; });
     await seedPlayer(page, 'volt', 'Ada', { speech: true, voice: 'unknown', tutorialSeen: true });
     // `unknown` is optimistic, so the first card may show "🔊 Listen!" until the probe's silence budget
     // (VOICE_START_MS, real time, summed across the lines the questions hand it) runs out; then the keywords.
