@@ -1515,7 +1515,7 @@ test.describe('Ninja Duel', () => {
     await page.click('#intro-skip');
     await expect(page.locator('.home')).toBeVisible();
     await page.click('.island[data-year="year1"]');
-    await page.click('#duel');
+    await openDuelChooser(page);
     await page.click('.topic[data-mixed]');   // #957
     await expect(page.locator('.duel-screen')).toBeVisible();
     await page.waitForFunction(() => window.__sna?.state().prompt);
@@ -1848,7 +1848,7 @@ test.describe('Ninja Duel', () => {
     await expect(page.locator('.island-screen'), 'the press fell through and left the screen').toBeVisible();
     expect(await page.evaluate(() => (window as any).__minimized), 'left by history, not by minimising').toBeUndefined();
     // The other sub-branch of `!overlay.hidden`: the results modal is up.
-    await page.click('#duel'); await page.click('.topic[data-mixed]');
+    await openDuelChooser(page); await page.click('.topic[data-mixed]');
     await expect(page.locator('.duel-screen')).toBeVisible();
     await page.waitForFunction(() => window.__sna?.state().prompt);
     await reachLastRound(page);
