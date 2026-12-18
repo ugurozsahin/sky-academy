@@ -60,6 +60,9 @@ export async function playBubbles(page, shot, readScreen) {
     const pk = window.__pk, a = window.__sna.arena, ids = Object.keys(pk.seen);
     return pk.asked() > k || (ids.length > 0 && !a.bubbles.some(b => !b.launched && !b.dead && !b.hit) && ids.every(id => pk.left[id]));
   }, q0, { timeout: FLIGHT_TIMEOUT, polling: 100 });
+  // #2725: "left" is the centre line; the arena only costs the heart `r + 10` px further down. Read lives once none is mid-fall.
+  page.__at = 'the first wave\'s last fall being counted';
+  await page.waitForFunction(() => { const a = window.__sna.arena; return !a.bubbles.some(b => b.launched && !b.dead && b.vy > 0 && b.y - b.r <= a.H + 10 && b.y >= a.H); }, null, { timeout: FLIGHT_TIMEOUT, polling: 50 });
   const rec = await collect(page);
   const livesAfterFirstWave = await lives(page);
   const reach = screen.sequence ? await labelsRunOut(page, q0) : null;

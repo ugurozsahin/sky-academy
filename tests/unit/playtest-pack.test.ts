@@ -448,6 +448,8 @@ describe('a pack carries every key its readers cite (#2205, #2214)', () => {
     expect(build({ ...seqRec, reach: cut }), 'and so does one where every label was cut short').toThrow(/labelReachMs would be empty/);
     expect(Object.keys(ABOUT)).toEqual(expect.arrayContaining(['labelReachMs', 'labelReach']));
     expect(read('scripts/playtest-play.mjs')).toContain('livesAfterLabelsRanOut: reach.lives');
+    // #2725: lives are read only once no bubble is between the centre line and the arena's own fall line (r + 10 px).
+    expect(read('scripts/playtest-play.mjs')).toContain('b.y - b.r <= a.H + 10 && b.y >= a.H');
     expect(read('scripts/playtest-pack.mjs'), 'the page runs the very recorder tested here').toContain('window.__reachStep = ${reachStep};');
     expect(read('scripts/playtest-pack.mjs'), 'and reads the relaunch limit from the game').toContain('MAX_RELAUNCHES: bubbles.MAX_RELAUNCHES');
   });
