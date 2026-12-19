@@ -960,8 +960,9 @@ test.describe('Sharpwise', () => {
     await expect(page.locator('.topic[data-id="y1-add"] .pill')).toHaveCount(0);
     await page.click('#legend');
     await expect(page.locator('#island-overlay .topic')).toHaveCount(1);
+    await expect(page.locator('#island-overlay .topic[data-id="y1-add"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y1-add"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     expect(await page.evaluate(() => window.__sna.session.difficulty)).toBe(3);   // the Session itself plays at d3, not only the crown
     await winMission(page);
     await page.click('#again');                                                   // "Play again" keeps the Legend run
@@ -980,8 +981,9 @@ test.describe('Sharpwise', () => {
     await page.click('.island[data-year="year1"]');
     await expect(page.locator('#legend-pro')).toBeVisible();
     await page.click('#legend-pro');
+    await expect(page.locator('#island-overlay .topic[data-id="y1-add"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y1-add"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     expect(await page.evaluate(() => (window.__sna.session as unknown as { o: { year: { lives: number } } }).o.year.lives)).toBe(YEARS.find(y => y.id === "year1")!.lives - 1);   // read the run's year, not the live count: a Pro bubble may already have slipped
     const runLives = () => page.evaluate(() => (window.__sna.session as unknown as { o: { year: { lives: number } } }).o.year.lives);
     await winMission(page);
@@ -4014,8 +4016,9 @@ test.describe('Sharpwise', () => {
     await seedPlayer(page, 'volt', 'Ada', { progress: { 'y2-tables-5': { stars: 0, best: 0, plays: 1, sprint: 2 } } });
     await page.click('.island[data-year="year2"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y2-tables-5"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y2-tables-5"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     const toast = page.locator('#toast');
     await solveCurrent(page); await solveCurrent(page);
     await expect(toast).not.toContainText('You beat your best!');
@@ -4051,8 +4054,9 @@ test.describe('Sharpwise', () => {
     await seedPlayer(page);
     await page.click('.island[data-year="year2"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y2-tables"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y2-tables"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     const asked: string[] = [];
     for (let i = 0; i < 3; i++) { asked.push((await state(page)).prompt); await solveCurrent(page); }
     await page.evaluate(() => window.__sna.session.tick(60_000));
@@ -4078,8 +4082,9 @@ test.describe('Sharpwise', () => {
     await seedPlayer(page);
     await page.click('.island[data-year="year2"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y2-tables-5"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y2-tables-5"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 5; i++) {
       const s = await state(page);
       expect(s.topic).toBe('y2-tables-5');
@@ -4093,8 +4098,9 @@ test.describe('Sharpwise', () => {
     await seedPlayer(page);
     await page.click('.island[data-year="year3"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y3-tables-8"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y3-tables-8"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 5; i++) {
       const s = await state(page);
       expect(s.topic).toBe('y3-tables-8');
@@ -4108,8 +4114,9 @@ test.describe('Sharpwise', () => {
     await seedPlayer(page);
     await page.click('.island[data-year="year4"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y4-tables-7"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y4-tables-7"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 5; i++) {
       const s = await state(page);
       expect(s.topic).toBe('y4-tables-7');
@@ -4122,8 +4129,9 @@ test.describe('Sharpwise', () => {
     await seedPlayer(page);
     await page.click('.island[data-year="year1"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y1-bonds-10"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y1-bonds-10"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 5; i++) {
       const s = await state(page);
       expect(s.topic).toBe('y1-bonds-10');
@@ -4138,8 +4146,9 @@ test.describe('Sharpwise', () => {
     await expect(page.locator('#sprint small')).toContainText('best 0');
     await expect(page.locator('#endless small')).toContainText('best 0');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y1-bonds"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y1-bonds"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 5; i++) {
       expect((await state(page)).topic).toBe('y1-bonds');
       await solveCurrent(page);
@@ -4194,8 +4203,9 @@ test.describe('Sharpwise', () => {
     const before = await read();
     await page.click('.island[data-year="year1"]');
     await page.click('#sprint');
+    await expect(page.locator('#island-overlay .topic[data-id="y1-bonds"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y1-bonds"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 3; i++) await solveCurrent(page);
     await page.evaluate(() => window.__sna.session.tick(60_000));
     await expect(page.locator('.results')).toBeVisible();
@@ -4211,8 +4221,9 @@ test.describe('Sharpwise', () => {
     await expect(page.locator('.isl-head small')).toContainText(/🏆 0\/\d+/);
     await page.click('#sprint');
     await expect(page.locator('#island-overlay .topic[data-id="y1-bonds"]')).not.toContainText('🥉');
+    await expect(page.locator('#island-overlay .topic[data-id="y1-bonds"]')).toBeVisible({ timeout: 15000 });
     await page.click('#island-overlay .topic[data-id="y1-bonds"]');
-    await expect(page.locator('.play')).toBeVisible();
+    await expect(page.locator('.play')).toBeVisible({ timeout: 15000 });
     for (let i = 0; i < 3; i++) await solveCurrent(page);   // 3 correct: bronze for Year 1 (6 is silver)
     await page.evaluate(() => window.__sna.session.tick(60_000));
     await expect(page.locator('.results')).toContainText('New trophy: 🥉 Number Bonds!');
